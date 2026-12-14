@@ -7,6 +7,7 @@ import {
   changeCurrentPassword,
   updateAccountDetails,
   updateUserAvatar,
+  getCurrentUser,
   updateUserCoverImage,
   getUserChannelProfile,
   getWatchHistory,

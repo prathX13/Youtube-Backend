@@ -5,6 +5,8 @@ import { User } from "../models/user.model.js";
 import { uploadOnCloudinary } from "../utils/cloudnary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
+import mongoose, { Schema } from "mongoose";
+
 // import e, { response } from "express";
 
 const generateAccessAndRefreshTokens = async (userId) => {
@@ -150,8 +152,8 @@ const logoutUser = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(
     req.user._id,
     {
-      $set: {
-        refreshToken: undefined,
+      $unset: {
+        refreshToken: 1,
       },
     },
     {
@@ -332,10 +334,13 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
     throw new ApiError(400, "username is missing");
   }
 
+  console.log(username);
+  
+
   const channel = await User.aggregate([
     {
       $match: {
-        username: username?.toLowerCase(),
+        username: username?.trim().toLowerCase(),
       },
     },
     {
@@ -365,7 +370,7 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
         },
         isSubscribed: {
           $cond: {
-            if: { $in: [req.user?._id, "subscribers.subscriber"] },
+            if: { $in: [req.user?._id, "$subscribers.subscriber"] },
             then: true,
             else: false,
           },
@@ -420,37 +425,36 @@ const getWatchHistory = asyncHandler(async (req, res) => {
               as: "owner",
               pipeline: [
                 {
-                  $project:  {
+                  $project: {
                     fullName: 1,
-                    usernamee: 1,
-                    avatar: 1
-                  }
-                }
-              ]
+                    username: 1,
+                    avatar: 1,
+                  },
+                },
+              ],
             },
           },
           {
             $addFields: {
               owner: {
-                $first: "$fields"
-              }
-            }
-          }
+                $first: "$fields",
+              },
+            },
+          },
         ],
       },
     },
   ]);
 
-
   return res
-  .status(200)
-  .json(
-    new ApiResponse(
-      200, 
-      user[0].watchHistory,
-      "watch history ftched successfully"
-    )
-  )
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        user[0].watchHistory,
+        "watch history ftched successfully"
+      )
+    );
 });
 
 export {
