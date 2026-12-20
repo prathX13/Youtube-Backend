@@ -222,7 +222,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 });
 
 const changeCurrentPassword = asyncHandler(async (req, res) => {
-  const { oldPassword, currentPassword } = req.body;
+  const { oldPassword, newPassword } = req.body;
 
   const user = await User.findById(req.user?._id);
   const isCurrentPasswordCorrect = await user.isPasswordCorrect(oldPassword);
@@ -335,7 +335,6 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
   }
 
   console.log(username);
-  
 
   const channel = await User.aggregate([
     {
