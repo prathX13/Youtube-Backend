@@ -1,4 +1,5 @@
 import { v2 as cloudinary } from "cloudinary";
+import { log } from "console";
 import fs from "fs";
 
 cloudinary.config({
@@ -8,6 +9,8 @@ cloudinary.config({
 });
 
 const uploadOnCloudinary = async (localFilePath) => {
+  console.log(localFilePath);
+
   try {
     if (!localFilePath) return null;
 
@@ -33,4 +36,21 @@ const uploadOnCloudinary = async (localFilePath) => {
   }
 };
 
-export { uploadOnCloudinary };
+const deleteOnCloudinary = async (public_id, resource_type = "image") => {
+  try {
+    if (!public_id) return null;
+
+    //delete file from cloudinary
+
+    const result = await cloudinary.uploader.destroy(public_id, {
+      resource_type: resource_type,
+    });
+
+    return result;
+  } catch (error) {
+    console.log("delete on cloudinary failed", error.message);
+    throw error;
+  }
+};
+
+export { uploadOnCloudinary, deleteOnCloudinary };

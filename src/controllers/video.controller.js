@@ -4,7 +4,7 @@ import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { uploadOnCloudinary } from "../utils/cloudnary.js";
+import { uploadOnCloudinary, deleteOnCloudinary } from "../utils/cloudnary.js";
 
 const getAllVideos = asyncHandler(async (req, res) => {
   const {
@@ -279,6 +279,33 @@ const updateVideo = asyncHandler(async (req, res) => {
 const deleteVideo = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
   //TODO: delete video
+
+  if (!isValidObjectId(videoId)) {
+    throw new ApiError(400, "Invalid videoId");
+  }
+
+  const video = await Video.findById(videoId);
+
+  if (!video) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  if (video?.owner.toString() !== req.user?._id.toString()) {
+    throw new ApiError(403, "Unauthorized user");
+  }
+
+  await deleteOnCloudinary(video.videoPublicId, "video");
+  await deleteOnCloudinary(video.thumbnailPublicId, "image");
+
+  const videoDelete = await Video.findByIdAndDelete(video?._id);
+
+  if (!videoDelete) {
+    throw new ApiError(400, "Video deletion failed");
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Video deleted sucessfully"));
 });
 
 const togglePublishStatus = asyncHandler(async (req, res) => {

@@ -3,12 +3,27 @@ import {Playlist} from "../models/playlist.model.js"
 import {ApiError} from "../utils/ApiError.js"
 import {ApiResponse} from "../utils/ApiResponse.js"
 import {asyncHandler} from "../utils/asyncHandler.js"
+import { Video } from "../models/video.model.js"
 
 
 const createPlaylist = asyncHandler(async (req, res) => {
     const {name, description} = req.body
 
     //TODO: create playlist
+
+    if(!name){
+        throw new ApiError(400, "Invalid name")
+    }
+
+    if(!description){
+        throw new ApiError(400, "Invalid description");
+    }
+
+    const video = await Video.aggregate(
+        {
+            $match
+        }
+    )
 })
 
 const getUserPlaylists = asyncHandler(async (req, res) => {
