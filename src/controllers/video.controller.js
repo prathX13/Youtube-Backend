@@ -3,7 +3,7 @@ import { Video } from "../models/video.model.js";
 import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
+import { asyncHandler } from "../utils/asyncHandlers.js";
 import { uploadOnCloudinary, deleteOnCloudinary } from "../utils/cloudnary.js";
 import { json } from "express";
 
@@ -35,7 +35,7 @@ const getAllVideos = asyncHandler(async (req, res) => {
     isPublished: true,
   };
 
-  if (query !== undefined && query !== "string") {
+  if (query !== undefined && typeof query !== "string") {
     throw new ApiError(400, "Invalid search query");
   }
 
@@ -138,7 +138,9 @@ const publishAVideo = asyncHandler(async (req, res) => {
 
   const video = await Video.create({
     videoFile: videoFile.url,
+    videoPublicId: videoFile.public_id,
     thumbnail: thumbnail.url,
+    thumbnailPublicId: thumbnail.public_id,
     title: title.trim(),
     description: description.trim(),
     duration: videoFile.duration,
@@ -255,6 +257,7 @@ const updateVideo = asyncHandler(async (req, res) => {
       throw new ApiError(400, "Thumbnail upload failed or invalid image");
     }
     updateFields.thumbnail = thumbnail.secure_url;
+    updateFields.thumbnailPublicId = thumbnail.public_id;
   }
 
   const video = await Video.findOneAndUpdate(
@@ -322,7 +325,7 @@ const togglePublishStatus = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Video not found");
   }
 
-  if (video?.owner.equals(req.user._id)) {
+  if (!video?.owner.equals(req.user._id)) {
     throw new ApiError(403, "Invalid user");
   }
 
@@ -332,13 +335,7 @@ const togglePublishStatus = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(
-      new ApiResponse(
-        200,
-        togglePublishStatus,
-        "video publish toggle successfully"
-      )
-    );
+    .json(new ApiResponse(200, video, "video publish toggle successfully"));
 });
 
 export {

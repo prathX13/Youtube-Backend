@@ -2,7 +2,7 @@ import { asyncHandler } from "../utils/asyncHandlers.js";
 import { ApiError } from "../utils/ApiError.js";
 // import { use, useReducer } from "react";
 import { User } from "../models/user.model.js";
-import { uploadOnCloudinary, deleteOnCloudinary } from "../utils/cloudnary.js";
+import { uploadOnCloudinary, deleteOnCloudinary  } from "../utils/cloudnary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
 import mongoose, { Schema } from "mongoose";
